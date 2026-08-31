@@ -3,11 +3,15 @@ export const profile = {
   role: "Frontend Engineer / Product Developer",
   shortIntro:
     "@2525-engineer",
-  description:
-    "新規事業の立ち上げ・リリースを含む実務を通じて、設計〜開発〜運用まで一貫して担当してきました。ユーザーに価値を届けるプロダクト開発と、継続的な品質改善に強みがあります。",
+  description: [
+    "Webフロントエンドエンジニアとして、自社サービスの新規事業開発に携わっています。React・TypeScript・Viteを中心に、設計・開発・テスト・リリースまで一貫して経験してきました。",
+    "機能を実装するだけでなく、ユーザーにとって使いやすいサービスを意識しながら、品質改善や開発効率の向上にも取り組んでいます。",
+    "個人開発にも継続的に取り組んでおり、Web・アプリ開発を通じて新しい技術を試しながら、実際にサービスとして形にすることを大切にしています。",
+  ],
+  badge: "Webエンジニア / 実務経験2年",
   years: 2,
   specialty: [
-    "React / Next.js フロントエンド",
+    "React / Vite フロントエンド",
     "Flutterモバイルアプリ開発",
     "品質改善（E2Eテスト・脆弱性対策）",
   ],
@@ -32,7 +36,7 @@ export const profile = {
 
 export const skills = {
   languages: ["TypeScript", "Dart", "Node.js", "PHP", "Python", "Java"],
-  frameworks: ["React", "Next.js", "Flutter", "Tailwind CSS"],
+  frameworks: ["React", "Vite", "Flutter", "Tailwind CSS"],
   tools: ["Firebase", "GCP", "Git", "Playwright", "スクラム"],
 };
 
@@ -43,8 +47,8 @@ export const experiences = [
     link: "https://www.stream.co.jp/",
     role: "フロントエンドエンジニア",
     description:
-      "自社サービス開発を担当。React / Next.jsで新規事業の立ち上げに参画し、設計〜開発〜リリースを一貫して担当。2年目にはPlaywright導入と脆弱性自動検知導入を推進し、品質・保守性向上に寄与。",
-    stack: ["React", "Next.js", "TypeScript", "Playwright", "アジャイル開発"],
+      "自社サービス開発を担当。React / Viteで新規事業の立ち上げに参画し、設計〜開発〜リリースを一貫して担当。2年目にはPlaywright導入と脆弱性自動検知導入を推進し、品質・保守性向上に寄与。",
+    stack: ["React", "Vite", "TypeScript", "Playwright", "アジャイル開発"],
   },
   {
     period: "2024 - 2025",
@@ -78,7 +82,7 @@ export const projects = [
     name: "自社新規サービス開発",
     summary:
       "株式会社Jストリームでの新規事業。設計〜開発〜リリースまで担当し、正式リリースを実現。",
-    tech: ["React", "Next.js", "TypeScript", "Playwright"],
+    tech: ["React", "Vite", "TypeScript", "Playwright"],
     github: "https://www.stream.co.jp/service/presentation-cloud/?utm_source=google&utm_medium=cpc&utm_campaign=&utm_content=203424572788&utm_term=e%E3%83%A9%E3%83%BC%E3%83%8B%E3%83%B3%E3%82%B0%20%E3%82%B3%E3%83%B3%E3%83%86%E3%83%B3%E3%83%84%E4%BD%9C%E6%88%90&gad_source=1&gad_campaignid=23706363978&gbraid=0AAAAADn9vqzTpl9L99zh8Y0vMPTE9l9hD&gclid=CjwKCAjw5s_QBhAdEiwADD_gBseDRiwf9lmH_NZAIbAvzvQc99KUiZVd016ad6B-fguDhglTjrk5FhoCJlQQAvD_BwE",
   },
   {

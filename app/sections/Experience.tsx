@@ -21,7 +21,7 @@ export default function Experience() {
         <div className="space-y-8">
           {experiences.map((item) => (
             <div key={item.title} className="relative">
-              <span className="absolute -left-[1.08rem] top-2 size-3 rounded-full bg-violet-300" />
+              <span className="absolute -left-[1.375rem] top-2 size-3 rounded-full bg-violet-300" />
               <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
                 <p className="mb-1 text-xs text-zinc-400">{item.period}</p>
                 <h3 className="text-lg font-semibold text-zinc-100">

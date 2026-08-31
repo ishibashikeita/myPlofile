@@ -17,10 +17,12 @@ export default function About() {
       <SectionTitle title="About" subtitle="Self Introduction" />
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-zinc-300 backdrop-blur">
-          <p className="leading-relaxed">{profile.description}</p>
-          <p className="mt-5 text-sm text-zinc-400">
-            開発経験 <span className="font-semibold text-zinc-200">{profile.years}年</span>
-          </p>
+          <div className="space-y-4">
+            {profile.description.map((para, i) => (
+              <p key={i} className="leading-relaxed">{para}</p>
+            ))}
+          </div>
+          <p className="mt-5 text-sm font-semibold text-zinc-200">{profile.badge}</p>
         </div>
 
         <div className="space-y-6">
