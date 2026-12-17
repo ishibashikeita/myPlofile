@@ -19,7 +19,7 @@ export default function Contact() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.45 }}
-      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8"
+      className="w-full px-5 py-10 sm:px-8 sm:py-12"
     >
       <SectionTitle title="Contact" subtitle="Get In Touch" />
 
@@ -37,9 +37,9 @@ export default function Contact() {
                 href={contact.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 transition hover:border-violet-300/40 hover:bg-zinc-900"
+                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 transition hover:border-amber-300/40 hover:bg-zinc-900"
               >
-                <Icon className="size-4 text-violet-300" />
+                <Icon className="size-4 text-amber-300" />
                 <span className="text-sm text-zinc-100">{contact.label}</span>
               </a>
             );

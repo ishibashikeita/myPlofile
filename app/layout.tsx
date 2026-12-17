@@ -15,6 +15,10 @@ const notoSansJp = Noto_Sans_JP({
 export const metadata: Metadata = {
   metadataBase: new URL("https://example.com"),
   title: "石橋 慶太 | Frontend Engineer Portfolio",
+  icons: {
+    icon: "/images/IMG_4476.PNG",
+    apple: "/images/IMG_4476.PNG",
+  },
   description:
     "フロントエンドを軸に、モバイル・クラウド・バックエンドまで対応する石橋慶太のポートフォリオサイト。",
   openGraph: {

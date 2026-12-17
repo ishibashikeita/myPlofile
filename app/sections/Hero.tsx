@@ -26,21 +26,21 @@ export default function Hero() {
   const [isFlipped, setIsFlipped] = useState(false);
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_20%,rgba(139,92,246,0.25),transparent_40%),radial-gradient(circle_at_80%_30%,rgba(59,130,246,0.2),transparent_35%)]" />
+    <section id="top" className="relative overflow-hidden pt-24 sm:pt-32">
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_20%,rgba(168,190,88,0.16),transparent_40%),radial-gradient(circle_at_80%_30%,rgba(191,111,58,0.15),transparent_35%)]" />
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-8 md:grid-cols-[1.2fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-5 px-5 sm:px-8 md:grid-cols-[1.2fr_1fr] md:gap-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="space-y-6"
+          className="space-y-6 pr-24 md:pr-0"
         >
           <a
             href="https://www.stream.co.jp/"
             target="_blank"
             rel="noreferrer"
-            className="inline-block text-sm font-medium text-zinc-300 transition hover:text-violet-200"
+            className="inline-block text-sm font-medium text-zinc-300 transition hover:text-lime-200"
           >
             株式会社Jストリーム
           </a>
@@ -53,7 +53,7 @@ export default function Hero() {
               target="_blank"
               rel="noreferrer"
               aria-label="X"
-              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-violet-300/60 hover:text-violet-200"
+              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-lime-300/60 hover:text-lime-200"
             >
               <XBrandIcon />
             </a>
@@ -62,19 +62,19 @@ export default function Hero() {
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
-              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-violet-300/60 hover:text-violet-200"
+              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-lime-300/60 hover:text-lime-200"
             >
               <GitHubBrandIcon />
             </a>
             <a
               href={profile.links.email}
               aria-label="Email"
-              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-violet-300/60 hover:text-violet-200"
+              className="rounded-full border border-white/20 p-2 text-zinc-200 transition hover:border-lime-300/60 hover:text-lime-200"
             >
               <Mail className="size-4" />
             </a>
           </div>
-          <p className="text-xl font-medium text-violet-200 sm:text-2xl">{profile.role}</p>
+          <p className="text-xl font-medium text-lime-200 sm:text-2xl">{profile.role}</p>
           <p className="max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
             {profile.shortIntro}
           </p>
@@ -84,7 +84,7 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.1 }}
-          className="mx-auto w-full max-w-sm rounded-3xl border border-white/10 bg-white/5 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur"
+          className="absolute right-5 top-16 z-10 w-24 rounded-2xl border border-white/10 bg-white/5 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur sm:right-8 sm:w-28 md:relative md:right-auto md:top-auto md:mx-auto md:w-full md:max-w-sm md:rounded-3xl md:p-3"
         >
           <button
             type="button"
@@ -95,11 +95,11 @@ export default function Hero() {
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="relative aspect-[4/5] rounded-2xl"
+              className="relative aspect-square rounded-xl md:aspect-[4/5] md:rounded-2xl"
               style={{ transformStyle: "preserve-3d" }}
             >
               <div
-                className="absolute inset-0 overflow-hidden rounded-2xl"
+                className="absolute inset-0 overflow-hidden rounded-xl md:rounded-2xl"
                 style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
               >
                 <Image
@@ -113,7 +113,7 @@ export default function Hero() {
               </div>
 
               <div
-                className="absolute inset-0 overflow-hidden rounded-2xl"
+                className="absolute inset-0 overflow-hidden rounded-xl md:rounded-2xl"
                 style={{
                   transform: "rotateY(180deg)",
                   backfaceVisibility: "hidden",

@@ -1,8 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import SectionTitle from "../components/SectionTitle";
-import { profile } from "../data/profile";
 
 export default function About() {
   return (
@@ -11,50 +9,40 @@ export default function About() {
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45 }}
-      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8"
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="relative min-h-[calc(100svh-4rem)] overflow-hidden bg-[#0d100e] px-5 py-10 text-[#f2f3ec] sm:px-8 sm:py-14"
     >
-      <SectionTitle title="About" subtitle="Self Introduction" />
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-zinc-300 backdrop-blur">
-          <div className="space-y-4">
-            {profile.description.map((para, i) => (
-              <p key={i} className="leading-relaxed">{para}</p>
-            ))}
-          </div>
-          <p className="mt-5 text-sm font-semibold text-zinc-200">{profile.badge}</p>
-        </div>
-
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-violet-200">
-              専門領域
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {profile.specialty.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-violet-300/30 bg-violet-400/10 px-3 py-1 text-sm text-violet-100"
-                >
-                  {item}
-                </span>
-              ))}
+      <div className="mx-auto max-w-5xl divide-y divide-white/15">
+        <article className="grid gap-3 py-8 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:py-10">
+          <p className="font-mono text-sm text-[#a9ada3]">2025年4月〜現在</p>
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 className="text-xl font-medium">株式会社Jストリーム</h2>
+              <span className="text-sm text-[#a9ada3]">正社員</span>
             </div>
+            <p className="mt-2 text-sm text-[#c7d878]">技術開発部 / フロントエンドエンジニア</p>
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[#c9cbc2] sm:text-base">
+              自社サービスの新規事業開発を担当。React / Next.js / TypeScriptによるWebアプリケーション開発を中心に、設計、実装、テスト、リリース、運用改善まで携わっています。PlaywrightによるE2Eテストの導入、脆弱性の自動検知、GitLab CI/CDの運用も担当しています。
+            </p>
+            <p className="mt-4 text-xs leading-6 text-[#a9ada3]">
+              研修期間：2025年4月〜6月（Web制作、ネットワーク、動画制作・編集など）
+            </p>
           </div>
+        </article>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-violet-200">
-              強み
-            </h3>
-            <ul className="space-y-2 text-sm text-zinc-300">
-              {profile.strengths.map((item) => (
-                <li key={item} className="list-inside list-disc marker:text-violet-300">
-                  {item}
-                </li>
-              ))}
-            </ul>
+        <article className="grid gap-3 py-8 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:py-10">
+          <p className="font-mono text-sm text-[#a9ada3]">2024年5月〜2025年12月</p>
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 className="text-xl font-medium">株式会社ハナウタ</h2>
+              <span className="text-sm text-[#a9ada3]">アルバイト</span>
+            </div>
+            <p className="mt-2 text-sm text-[#c7d878]">教育事業部 / アプリケーションエンジニア</p>
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[#c9cbc2] sm:text-base">
+              学生向け学習アプリの開発を担当。Flutter / DartでのiOS・Androidアプリ開発に加え、Firebaseを用いたバックエンド、Swift / Kotlinによるネイティブ機能、Adjustを用いた計測機能の実装に携わりました。
+            </p>
           </div>
-        </div>
+        </article>
       </div>
     </motion.section>
   );

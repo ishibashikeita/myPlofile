@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
+  { label: "Intro", href: "#top" },
+  { label: "Explore", href: "#revolver" },
 ];
 
 export default function Header() {
@@ -38,7 +36,7 @@ export default function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm text-zinc-300 transition hover:text-violet-300"
+              className="text-sm text-zinc-300 transition hover:text-lime-200"
             >
               {item.label}
             </a>
@@ -62,7 +60,7 @@ export default function Header() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="block text-sm text-zinc-200"
+                  className="block text-sm text-zinc-200 transition hover:text-lime-200"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
