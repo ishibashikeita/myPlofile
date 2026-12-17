@@ -112,10 +112,25 @@ function PresentationContent() {
 
 export default function Revolver() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [rotationSteps, setRotationSteps] = useState(0);
   const [screen, setScreen] = useState<"wheel" | "detail">("wheel");
   const [isZooming, setIsZooming] = useState(false);
+  const [spinDuration, setSpinDuration] = useState(0.48);
+  const [transitionDelay, setTransitionDelay] = useState(560);
   const [origin, setOrigin] = useState({ x: 50, y: 22 });
   const wheelRef = useRef<HTMLDivElement>(null);
+  const pointerGesture = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    lastX: number;
+    lastY: number;
+    lastTime: number;
+    peakVelocityX: number;
+    peakVelocityY: number;
+    captured: boolean;
+  } | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const activeChamber = chambers[activeIndex];
   const ActiveContent = activeChamber.content;
@@ -123,9 +138,9 @@ export default function Revolver() {
   useEffect(() => {
     if (!isZooming) return;
 
-    const transitionTimer = window.setTimeout(() => setScreen("detail"), 560);
+    const transitionTimer = window.setTimeout(() => setScreen("detail"), transitionDelay);
     return () => window.clearTimeout(transitionTimer);
-  }, [isZooming]);
+  }, [isZooming, transitionDelay]);
 
   const openChamber = (index: number) => {
     if (isZooming) return;
@@ -136,7 +151,47 @@ export default function Revolver() {
         y: ((bounds.top + bounds.height * 0.1808) / window.innerHeight) * 100,
       });
     }
+    const forwardSteps = (index - activeIndex + chambers.length) % chambers.length;
+    const shortestSteps = forwardSteps > chambers.length / 2
+      ? forwardSteps - chambers.length
+      : forwardSteps;
+    const duration = shouldReduceMotion ? 0.12 : 0.48;
+    setRotationSteps((steps) => steps + shortestSteps);
+    setSpinDuration(duration);
+    setTransitionDelay(duration * 1000 + 80);
     setActiveIndex((index + chambers.length) % chambers.length);
+    setIsZooming(true);
+  };
+
+  const spinFromGesture = (info: { offset: { x: number; y: number }; velocity: { x: number; y: number } }) => {
+    if (isZooming) return;
+
+    const useHorizontal = Math.abs(info.offset.x) + Math.abs(info.velocity.x) >= Math.abs(info.offset.y) + Math.abs(info.velocity.y);
+    const offset = useHorizontal ? info.offset.x : info.offset.y;
+    const velocity = useHorizontal ? info.velocity.x : info.velocity.y;
+    const drive = Math.abs(velocity) > 180 ? velocity : offset;
+
+    if (Math.abs(offset) < 18 && Math.abs(velocity) < 180) return;
+
+    const direction = drive < 0 ? 1 : -1;
+    const turns = shouldReduceMotion ? 0 : Math.min(5, Math.floor(Math.abs(velocity) / 650));
+    const extraSteps = Math.min(4, Math.max(1, Math.round(Math.abs(offset) / 90)));
+    const steps = turns * chambers.length + extraSteps;
+    const targetIndex = (activeIndex + direction * steps + chambers.length * 10) % chambers.length;
+    const duration = shouldReduceMotion ? 0.12 : Math.min(3.2, 0.68 + turns * 0.38 + extraSteps * 0.08);
+
+    const bounds = wheelRef.current?.getBoundingClientRect();
+    if (bounds) {
+      setOrigin({
+        x: ((bounds.left + bounds.width / 2) / window.innerWidth) * 100,
+        y: ((bounds.top + bounds.height * 0.1808) / window.innerHeight) * 100,
+      });
+    }
+
+    setRotationSteps((current) => current + direction * steps);
+    setActiveIndex(targetIndex);
+    setSpinDuration(duration);
+    setTransitionDelay(duration * 1000 + 100);
     setIsZooming(true);
   };
 
@@ -161,14 +216,64 @@ export default function Revolver() {
 
           <motion.div
             ref={wheelRef}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.08}
-            onDragEnd={(_, info) => {
-              if (info.offset.x > 38) openChamber(activeIndex - 1);
-              if (info.offset.x < -38) openChamber(activeIndex + 1);
+            onPointerDown={(event) => {
+              if (event.button !== 0 || pointerGesture.current) return;
+              pointerGesture.current = {
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+                startTime: event.timeStamp,
+                lastX: event.clientX,
+                lastY: event.clientY,
+                lastTime: event.timeStamp,
+                peakVelocityX: 0,
+                peakVelocityY: 0,
+                captured: false,
+              };
             }}
-            className="relative z-10 size-[min(98vw,90svh)] shrink-0 touch-pan-y cursor-grab active:cursor-grabbing md:size-[min(76vw,90svh)]"
+            onPointerMove={(event) => {
+              const gesture = pointerGesture.current;
+              if (!gesture || gesture.pointerId !== event.pointerId) return;
+
+              if (!gesture.captured && event.nativeEvent.isTrusted && Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 10) {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                gesture.captured = true;
+              }
+
+              const elapsed = Math.max(event.timeStamp - gesture.lastTime, 16);
+              const velocityX = ((event.clientX - gesture.lastX) / elapsed) * 1000;
+              const velocityY = ((event.clientY - gesture.lastY) / elapsed) * 1000;
+              if (Math.abs(velocityX) > Math.abs(gesture.peakVelocityX)) gesture.peakVelocityX = velocityX;
+              if (Math.abs(velocityY) > Math.abs(gesture.peakVelocityY)) gesture.peakVelocityY = velocityY;
+              gesture.lastX = event.clientX;
+              gesture.lastY = event.clientY;
+              gesture.lastTime = event.timeStamp;
+            }}
+            onPointerUp={(event) => {
+              const gesture = pointerGesture.current;
+              if (!gesture || gesture.pointerId !== event.pointerId) return;
+
+              const totalElapsed = Math.max(event.timeStamp - gesture.startTime, 16);
+              const offsetX = event.clientX - gesture.startX;
+              const offsetY = event.clientY - gesture.startY;
+              const averageVelocityX = (offsetX / totalElapsed) * 1000;
+              const averageVelocityY = (offsetY / totalElapsed) * 1000;
+              spinFromGesture({
+                offset: {
+                  x: offsetX,
+                  y: offsetY,
+                },
+                velocity: {
+                  x: Math.abs(gesture.peakVelocityX) > Math.abs(averageVelocityX) ? gesture.peakVelocityX : averageVelocityX,
+                  y: Math.abs(gesture.peakVelocityY) > Math.abs(averageVelocityY) ? gesture.peakVelocityY : averageVelocityY,
+                },
+              });
+              pointerGesture.current = null;
+            }}
+            onPointerCancel={() => {
+              pointerGesture.current = null;
+            }}
+            className="relative z-10 size-[min(98vw,90svh)] shrink-0 touch-none select-none cursor-grab active:cursor-grabbing md:size-[min(76vw,90svh)]"
             aria-label="弾倉をスワイプまたはドラッグして項目を選ぶ"
           >
             <div className="absolute -inset-[3%] rounded-[50%] border border-[#c6b987]/45 shadow-[0_0_70px_rgba(174,157,92,0.12)]" />
@@ -177,8 +282,8 @@ export default function Revolver() {
             <div className="absolute inset-[7%] rounded-[50%] border border-dashed border-[#d6cda7]/35" />
 
             <motion.div
-              animate={{ rotate: activeIndex * -72 }}
-                  transition={{ type: "spring", visualDuration: 0.48, bounce: 0.12 }}
+              animate={{ rotate: rotationSteps * -72 }}
+              transition={{ type: "tween", duration: spinDuration, ease: [0.12, 0.68, 0.13, 1] }}
               className="absolute inset-[8%] rounded-[50%] border border-black/50 bg-[radial-gradient(ellipse_at_50%_40%,#5a5a4f_0%,#393a34_45%,#20221e_74%,#131512_100%)] shadow-[inset_0_5px_18px_rgba(255,255,255,0.15),inset_0_-20px_40px_rgba(0,0,0,0.7)]"
             >
               <div className="absolute inset-[5%] rounded-[50%] border border-white/10" />
@@ -196,10 +301,10 @@ export default function Revolver() {
                     aria-pressed={isActive}
                     layoutId={`chamber-${chamber.label}`}
                     animate={{
-                      rotate: activeIndex * 72,
+                      rotate: rotationSteps * 72,
                       opacity: isZooming && !isActive ? 0.3 : 1,
                     }}
-                    transition={{ type: "spring", visualDuration: 0.48, bounce: 0.12 }}
+                    transition={{ type: "tween", duration: spinDuration, ease: [0.12, 0.68, 0.13, 1] }}
                     style={chamberPositions[index]}
                     className={`absolute flex size-[clamp(3.75rem,12vw,5.25rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] text-sm font-mono shadow-[inset_0_5px_12px_rgba(0,0,0,0.9),0_2px_3px_rgba(255,255,255,0.12)] transition-colors md:size-[clamp(5rem,9vw,8rem)] ${
                       isActive
