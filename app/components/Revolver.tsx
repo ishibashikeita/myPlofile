@@ -88,10 +88,11 @@ function PresentationContent() {
   return (
     <section className="min-h-[calc(100svh-4rem)] bg-[#0d100e] px-5 py-10 text-[#f2f3ec] sm:px-8 sm:py-14">
       <div className="mx-auto max-w-6xl py-4 sm:py-8">
-        <p className="text-sm text-[#a9ada3]">2026年12月17日 / Speaker Deck</p>
-        <h2 className="mt-3 text-xl font-medium leading-snug sm:text-2xl">
+        <h2 className="text-2xl font-medium">登壇資料</h2>
+        <p className="mt-5 text-sm text-[#a9ada3]">スライド / 2026年12月17日</p>
+        <h3 className="mt-2 text-xl font-medium leading-snug sm:text-2xl">
           新卒1年目からスクラム開発現場を助けた話
-        </h2>
+        </h3>
         <div className="mt-6 aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-[#151711]">
           <iframe
             title="新卒1年目からスクラム開発現場を助けた話"
@@ -110,6 +111,21 @@ function PresentationContent() {
         >
           Speaker Deckで開く <span className="ml-2" aria-hidden="true">↗</span>
         </a>
+
+        <div className="mt-12 border-t border-white/15 pt-8">
+          <h2 className="text-2xl font-medium">記事</h2>
+          <a
+            href="https://zenn.dev/2525_engineer/articles/3dc3a0bf046fa3"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-white/15 py-5 text-[#f2f3ec] transition hover:text-[#c7d878]"
+          >
+            <span className="text-lg font-medium sm:text-xl">
+              なぜTypeScriptにはRefinement型がないのか
+            </span>
+            <span className="text-sm text-[#a9ada3]">Zenn / 2026年3月7日 ↗</span>
+          </a>
+        </div>
       </div>
     </section>
   );
