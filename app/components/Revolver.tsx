@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import {
   ArrowLeft,
   FolderKanban,
@@ -112,23 +117,25 @@ function PresentationContent() {
 
 export default function Revolver() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [rotationSteps, setRotationSteps] = useState(0);
   const [screen, setScreen] = useState<"wheel" | "detail">("wheel");
   const [isZooming, setIsZooming] = useState(false);
-  const [spinDuration, setSpinDuration] = useState(0.48);
   const [transitionDelay, setTransitionDelay] = useState(560);
   const [origin, setOrigin] = useState({ x: 50, y: 22 });
   const wheelRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const rotationRef = useRef(0);
   const pointerGesture = useRef<{
     pointerId: number;
     startX: number;
     startY: number;
     startTime: number;
+    startRotation: number;
     lastX: number;
     lastY: number;
     lastTime: number;
     peakVelocityX: number;
     peakVelocityY: number;
+    axis: "x" | "y" | null;
     captured: boolean;
   } | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -142,8 +149,7 @@ export default function Revolver() {
     return () => window.clearTimeout(transitionTimer);
   }, [isZooming, transitionDelay]);
 
-  const openChamber = (index: number) => {
-    if (isZooming) return;
+  const setTransitionOrigin = () => {
     const bounds = wheelRef.current?.getBoundingClientRect();
     if (bounds) {
       setOrigin({
@@ -151,48 +157,68 @@ export default function Revolver() {
         y: ((bounds.top + bounds.height * 0.1808) / window.innerHeight) * 100,
       });
     }
+  };
+
+  const enterChamber = (index: number, delay = 80) => {
+    setTransitionOrigin();
+    setActiveIndex(index);
+    setTransitionDelay(delay);
+    setIsZooming(true);
+  };
+
+  const setRingRotation = (degrees: number, duration = 0) => {
+    const ring = ringRef.current;
+    if (!ring) return;
+
+    const easing = "cubic-bezier(0.12, 0.68, 0.13, 1)";
+    const transition = duration > 0 ? `transform ${duration}s ${easing}` : "none";
+    ring.style.transition = transition;
+    ring.style.transform = `rotate(${degrees}deg)`;
+    ring.querySelectorAll<HTMLElement>("[data-counter-rotation]").forEach((label) => {
+      label.style.transition = transition;
+      label.style.transform = `rotate(${-degrees}deg)`;
+    });
+    rotationRef.current = degrees;
+  };
+
+  const openChamber = (index: number) => {
+    if (isZooming) return;
     const forwardSteps = (index - activeIndex + chambers.length) % chambers.length;
     const shortestSteps = forwardSteps > chambers.length / 2
       ? forwardSteps - chambers.length
       : forwardSteps;
-    const duration = shouldReduceMotion ? 0.12 : 0.48;
-    setRotationSteps((steps) => steps + shortestSteps);
-    setSpinDuration(duration);
-    setTransitionDelay(duration * 1000 + 80);
-    setActiveIndex((index + chambers.length) % chambers.length);
-    setIsZooming(true);
+    const targetRotation = rotationRef.current - shortestSteps * 72;
+    const duration = shouldReduceMotion ? 0.12 : 0.42;
+    setRingRotation(targetRotation, duration);
+    enterChamber(index, duration * 1000 + 100);
   };
 
-  const spinFromGesture = (info: { offset: { x: number; y: number }; velocity: { x: number; y: number } }) => {
+  const finishGesture = (
+    info: { offset: { x: number; y: number }; velocity: { x: number; y: number } },
+    axis: "x" | "y" | null,
+  ) => {
     if (isZooming) return;
 
-    const useHorizontal = Math.abs(info.offset.x) + Math.abs(info.velocity.x) >= Math.abs(info.offset.y) + Math.abs(info.velocity.y);
-    const offset = useHorizontal ? info.offset.x : info.offset.y;
-    const velocity = useHorizontal ? info.velocity.x : info.velocity.y;
-    const drive = Math.abs(velocity) > 180 ? velocity : offset;
+    const selectedAxis = axis ?? (
+      Math.abs(info.offset.x) + Math.abs(info.velocity.x) >= Math.abs(info.offset.y) + Math.abs(info.velocity.y)
+        ? "x"
+        : "y"
+    );
+    const offset = info.offset[selectedAxis];
+    const velocity = info.velocity[selectedAxis];
 
     if (Math.abs(offset) < 18 && Math.abs(velocity) < 180) return;
 
-    const direction = drive < 0 ? 1 : -1;
     const turns = shouldReduceMotion ? 0 : Math.min(5, Math.floor(Math.abs(velocity) / 650));
-    const extraSteps = Math.min(4, Math.max(1, Math.round(Math.abs(offset) / 90)));
-    const steps = turns * chambers.length + extraSteps;
-    const targetIndex = (activeIndex + direction * steps + chambers.length * 10) % chambers.length;
-    const duration = shouldReduceMotion ? 0.12 : Math.min(3.2, 0.68 + turns * 0.38 + extraSteps * 0.08);
+    const direction = Math.sign(velocity || offset);
+    const projectedRotation = rotationRef.current + direction * turns * 360;
+    const targetRotation = Math.round(projectedRotation / 72) * 72;
+    const targetStep = Math.round(-targetRotation / 72);
+    const targetIndex = ((targetStep % chambers.length) + chambers.length) % chambers.length;
+    const duration = shouldReduceMotion ? 0.12 : Math.min(2.8, 0.4 + turns * 0.45);
 
-    const bounds = wheelRef.current?.getBoundingClientRect();
-    if (bounds) {
-      setOrigin({
-        x: ((bounds.left + bounds.width / 2) / window.innerWidth) * 100,
-        y: ((bounds.top + bounds.height * 0.1808) / window.innerHeight) * 100,
-      });
-    }
-
-    setRotationSteps((current) => current + direction * steps);
-    setActiveIndex(targetIndex);
-    setSpinDuration(duration);
-    setTransitionDelay(duration * 1000 + 100);
-    setIsZooming(true);
+    setRingRotation(targetRotation, duration);
+    enterChamber(targetIndex, duration * 1000 + 100);
   };
 
   const returnToWheel = () => {
@@ -217,17 +243,19 @@ export default function Revolver() {
           <motion.div
             ref={wheelRef}
             onPointerDown={(event) => {
-              if (event.button !== 0 || pointerGesture.current) return;
+              if (isZooming || event.button !== 0 || pointerGesture.current) return;
               pointerGesture.current = {
                 pointerId: event.pointerId,
                 startX: event.clientX,
                 startY: event.clientY,
                 startTime: event.timeStamp,
+                startRotation: rotationRef.current,
                 lastX: event.clientX,
                 lastY: event.clientY,
                 lastTime: event.timeStamp,
                 peakVelocityX: 0,
                 peakVelocityY: 0,
+                axis: null,
                 captured: false,
               };
             }}
@@ -235,9 +263,22 @@ export default function Revolver() {
               const gesture = pointerGesture.current;
               if (!gesture || gesture.pointerId !== event.pointerId) return;
 
-              if (!gesture.captured && event.nativeEvent.isTrusted && Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 10) {
+              const offsetX = event.clientX - gesture.startX;
+              const offsetY = event.clientY - gesture.startY;
+              const distanceFromStart = Math.hypot(offsetX, offsetY);
+
+              if (!gesture.captured && event.nativeEvent.isTrusted && distanceFromStart > 10) {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 gesture.captured = true;
+              }
+
+              if (!gesture.axis && distanceFromStart > 4) {
+                gesture.axis = Math.abs(offsetX) >= Math.abs(offsetY) ? "x" : "y";
+              }
+
+              if (gesture.axis) {
+                const distance = gesture.axis === "x" ? offsetX : offsetY;
+                setRingRotation(gesture.startRotation + distance * 0.78);
               }
 
               const elapsed = Math.max(event.timeStamp - gesture.lastTime, 16);
@@ -258,19 +299,23 @@ export default function Revolver() {
               const offsetY = event.clientY - gesture.startY;
               const averageVelocityX = (offsetX / totalElapsed) * 1000;
               const averageVelocityY = (offsetY / totalElapsed) * 1000;
-              spinFromGesture({
-                offset: {
-                  x: offsetX,
-                  y: offsetY,
-                },
+
+              finishGesture({
+                offset: { x: offsetX, y: offsetY },
                 velocity: {
-                  x: Math.abs(gesture.peakVelocityX) > Math.abs(averageVelocityX) ? gesture.peakVelocityX : averageVelocityX,
-                  y: Math.abs(gesture.peakVelocityY) > Math.abs(averageVelocityY) ? gesture.peakVelocityY : averageVelocityY,
+                  x: Math.abs(gesture.peakVelocityX) > Math.abs(averageVelocityX)
+                    ? gesture.peakVelocityX
+                    : averageVelocityX,
+                  y: Math.abs(gesture.peakVelocityY) > Math.abs(averageVelocityY)
+                    ? gesture.peakVelocityY
+                    : averageVelocityY,
                 },
-              });
+              }, gesture.axis);
               pointerGesture.current = null;
             }}
             onPointerCancel={() => {
+              const gesture = pointerGesture.current;
+              if (gesture) setRingRotation(gesture.startRotation, 0.16);
               pointerGesture.current = null;
             }}
             className="relative z-10 size-[min(98vw,90svh)] shrink-0 touch-none select-none cursor-grab active:cursor-grabbing md:size-[min(76vw,90svh)]"
@@ -281,9 +326,9 @@ export default function Revolver() {
             <div className="absolute inset-[3%] rounded-[50%] border border-white/20" />
             <div className="absolute inset-[7%] rounded-[50%] border border-dashed border-[#d6cda7]/35" />
 
-            <motion.div
-              animate={{ rotate: rotationSteps * -72 }}
-              transition={{ type: "tween", duration: spinDuration, ease: [0.12, 0.68, 0.13, 1] }}
+            <div
+              ref={ringRef}
+              style={{ transform: "rotate(0deg)" }}
               className="absolute inset-[8%] rounded-[50%] border border-black/50 bg-[radial-gradient(ellipse_at_50%_40%,#5a5a4f_0%,#393a34_45%,#20221e_74%,#131512_100%)] shadow-[inset_0_5px_18px_rgba(255,255,255,0.15),inset_0_-20px_40px_rgba(0,0,0,0.7)]"
             >
               <div className="absolute inset-[5%] rounded-[50%] border border-white/10" />
@@ -300,11 +345,8 @@ export default function Revolver() {
                     aria-label={`${chamber.title}を開く`}
                     aria-pressed={isActive}
                     layoutId={`chamber-${chamber.label}`}
-                    animate={{
-                      rotate: rotationSteps * 72,
-                      opacity: isZooming && !isActive ? 0.3 : 1,
-                    }}
-                    transition={{ type: "tween", duration: spinDuration, ease: [0.12, 0.68, 0.13, 1] }}
+                    animate={{ opacity: isZooming && !isActive ? 0.3 : 1 }}
+                    transition={{ opacity: { duration: 0.18 } }}
                     style={chamberPositions[index]}
                     className={`absolute flex size-[clamp(3.75rem,12vw,5.25rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] text-sm font-mono shadow-[inset_0_5px_12px_rgba(0,0,0,0.9),0_2px_3px_rgba(255,255,255,0.12)] transition-colors md:size-[clamp(5rem,9vw,8rem)] ${
                       isActive
@@ -313,7 +355,13 @@ export default function Revolver() {
                     }`}
                   >
                     <span className="absolute inset-[5px] rounded-full border border-white/10" />
-                    <span className="relative">{String(index + 1).padStart(2, "0")}</span>
+                    <span
+                      className="relative"
+                      data-counter-rotation
+                      style={{ transform: "rotate(0deg)" }}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </motion.button>
                 );
               })}
@@ -328,7 +376,7 @@ export default function Revolver() {
                   <RotateCw className="size-full" strokeWidth={1} />
                 </motion.div>
               </div>
-            </motion.div>
+            </div>
 
             <div className="pointer-events-none absolute inset-0 rounded-[50%] border-[1px] border-white/10" />
           </motion.div>
