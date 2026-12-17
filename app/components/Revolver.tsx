@@ -118,12 +118,24 @@ function PresentationContent() {
             href="https://zenn.dev/2525_engineer/articles/3dc3a0bf046fa3"
             target="_blank"
             rel="noreferrer"
-            className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-white/15 py-5 text-[#f2f3ec] transition hover:text-[#c7d878]"
+            className="group mt-5 grid overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] text-[#f2f3ec] transition hover:border-[#c7d878]/40 sm:grid-cols-[minmax(0,1.1fr)_minmax(15rem,0.9fr)]"
           >
-            <span className="text-lg font-medium sm:text-xl">
-              なぜTypeScriptにはRefinement型がないのか
-            </span>
-            <span className="text-sm text-[#a9ada3]">Zenn / 2026年3月7日 ↗</span>
+            <div className="relative aspect-[1200/630] overflow-hidden bg-[#151711]">
+              <Image
+                src="/images/zenn-refinement-og.png"
+                alt="なぜTypeScriptにはRefinement型がないのか - Zennの記事サムネイル"
+                fill
+                sizes="(max-width: 640px) 100vw, 60vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </div>
+            <div className="flex flex-col justify-center gap-3 p-4 sm:p-6">
+              <span className="text-xs text-[#a9ada3]">Zenn / 2026年3月7日</span>
+              <h3 className="text-lg font-medium leading-snug sm:text-xl">
+                なぜTypeScriptにはRefinement型がないのか
+              </h3>
+              <span className="text-sm text-[#c7d878]">記事を読む ↗</span>
+            </div>
           </a>
         </div>
       </div>
